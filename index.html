@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dynamic Margin Shield — Command Center</title>
+
+  <!-- ── Google Fonts: Orbitron (display) + IBM Plex Mono (data) ──────────── -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=IBM+Plex+Mono:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- ── Chart.js CDN ─────────────────────────────────────────────────────── -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ════════════════════════════════════════════════════════════════════════
+       SCANLINE OVERLAY — decorative noise texture for the Tech Noir feel
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <div class="scanline-overlay" aria-hidden="true"></div>
+
+  <!-- ════════════════════════════════════════════════════════════════════════
+       HEADER
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <header class="site-header">
+    <div class="header-left">
+      <!-- Animated status orb indicating "live" data feed -->
+      <span class="status-orb" aria-label="System online"></span>
+      <div class="header-titles">
+        <h1 class="main-title">Dynamic Margin Shield</h1>
+        <p class="sub-title">Automated Profitability Command Center</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="timestamp-block">
+        <span class="ts-label">LAST SYNC</span>
+        <span class="ts-value" id="last-sync">—</span>
+      </div>
+      <div class="health-badge" id="system-health">SYSTEM ONLINE</div>
+    </div>
+  </header>
+
+  <!-- ════════════════════════════════════════════════════════════════════════
+       KPI CARDS ROW
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <section class="kpi-row" aria-label="Key Performance Indicators">
+
+    <!-- Total Daily Revenue -->
+    <div class="kpi-card" id="card-revenue">
+      <div class="kpi-icon">◈</div>
+      <div class="kpi-body">
+        <span class="kpi-label">Total Daily Revenue</span>
+        <span class="kpi-value cyan" id="kpi-revenue">—</span>
+        <span class="kpi-sub" id="kpi-units-label">across all SKUs</span>
+      </div>
+      <div class="kpi-bar-track">
+        <div class="kpi-bar cyan-bar" id="bar-revenue" style="width: 100%"></div>
+      </div>
+    </div>
+
+    <!-- Total Daily Net Profit -->
+    <div class="kpi-card" id="card-profit">
+      <div class="kpi-icon">◉</div>
+      <div class="kpi-body">
+        <span class="kpi-label">Total Daily Net Profit</span>
+        <span class="kpi-value green" id="kpi-profit">—</span>
+        <span class="kpi-sub" id="kpi-margin-label">—% net margin</span>
+      </div>
+      <div class="kpi-bar-track">
+        <div class="kpi-bar green-bar" id="bar-profit"></div>
+      </div>
+    </div>
+
+    <!-- Bleeding SKUs -->
+    <div class="kpi-card alert-card" id="card-bleeding">
+      <div class="kpi-icon blink-icon">⚠</div>
+      <div class="kpi-body">
+        <span class="kpi-label">Bleeding / Loss SKUs</span>
+        <span class="kpi-value red" id="kpi-bleeding">—</span>
+        <span class="kpi-sub" id="kpi-bleeding-sub">products destroying margin</span>
+      </div>
+      <div class="kpi-bar-track">
+        <div class="kpi-bar red-bar" id="bar-bleeding"></div>
+      </div>
+    </div>
+
+    <!-- Warning SKUs -->
+    <div class="kpi-card" id="card-warning">
+      <div class="kpi-icon">◐</div>
+      <div class="kpi-body">
+        <span class="kpi-label">Warning SKUs</span>
+        <span class="kpi-value amber" id="kpi-warning">—</span>
+        <span class="kpi-sub">margin 0% – 10%, at risk</span>
+      </div>
+      <div class="kpi-bar-track">
+        <div class="kpi-bar amber-bar" id="bar-warning"></div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════════════════
+       MAIN CONTENT — Chart + Alerts Panel
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <main class="dashboard-grid">
+
+    <!-- ── Left Column: Mixed Chart ─────────────────────────────────────── -->
+    <section class="panel chart-panel" aria-label="Revenue vs Profit Chart">
+      <div class="panel-header">
+        <h2 class="panel-title">
+          <span class="panel-icon">▶</span> Revenue vs. Net Profit per SKU
+        </h2>
+        <div class="legend-row">
+          <span class="legend-dot cyan-dot"></span><span class="legend-text">Daily Revenue</span>
+          <span class="legend-dot green-dot"></span><span class="legend-text">Net Profit</span>
+          <span class="legend-dot red-dot"></span><span class="legend-text">Loss</span>
+        </div>
+      </div>
+      <div class="chart-wrapper">
+        <canvas id="marginChart" aria-label="Mixed chart: Revenue and Profit per SKU"></canvas>
+      </div>
+    </section>
+
+    <!-- ── Right Column: Alerts Panel + Status Table ─────────────────────── -->
+    <aside class="right-column">
+
+      <!-- Margin Leakage Alerts -->
+      <section class="panel alerts-panel" aria-label="Margin Leakage Alerts">
+        <div class="panel-header">
+          <h2 class="panel-title">
+            <span class="panel-icon blink-icon">⚠</span> Margin Leakage Alerts
+          </h2>
+          <span class="alert-count-badge" id="alert-badge">0</span>
+        </div>
+        <!-- Alert items injected by script.js -->
+        <ul class="alerts-list" id="alerts-list" aria-live="polite">
+          <li class="alert-placeholder">Loading threat assessment...</li>
+        </ul>
+      </section>
+
+      <!-- SKU Status Overview Table -->
+      <section class="panel status-table-panel" aria-label="SKU Status Overview">
+        <div class="panel-header">
+          <h2 class="panel-title">
+            <span class="panel-icon">≡</span> SKU Status Overview
+          </h2>
+        </div>
+        <div class="table-scroll">
+          <table class="status-table" id="status-table">
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>Product</th>
+                <th>Margin %</th>
+                <th>Daily P&amp;L</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="status-tbody">
+              <!-- Rows injected by script.js -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </aside>
+  </main>
+
+  <!-- ════════════════════════════════════════════════════════════════════════
+       FOOTER
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <footer class="site-footer">
+    <span>Dynamic Margin Shield &nbsp;|&nbsp; E-commerce Profitability Engine</span>
+    <span id="footer-sku-count">15 SKUs monitored</span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
